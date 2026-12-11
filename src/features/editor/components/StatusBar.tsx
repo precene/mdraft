@@ -1,8 +1,11 @@
-import {
-  getCharacterCount,
-  getReadingTime,
-  getWordCount
-} from "../utils/stats";
+import { memo, useMemo } from "react";
+
+import { getDocumentStats } from "../utils/stats";
+
+export type FormatNotice = {
+  message: string;
+  isError?: boolean;
+};
 
 type StatusBarProps = {
   content: string;
@@ -11,6 +14,7 @@ type StatusBarProps = {
   lastAutosavedAt?: string;
   autosaveError: string | null;
   lastDownloadedAt?: string;
+  formatNotice?: FormatNotice | null;
 };
 
 function formatTime(value: string) {
@@ -32,14 +36,16 @@ function getDownloadLabel(isDirty: boolean, lastDownloadedAt?: string) {
   return isDirty ? "Not downloaded" : null;
 }
 
-export function StatusBar({
+export const StatusBar = memo(function StatusBar({
   content,
   fileName,
   isDirty,
   lastAutosavedAt,
   autosaveError,
-  lastDownloadedAt
+  lastDownloadedAt,
+  formatNotice
 }: StatusBarProps) {
+  const stats = useMemo(() => getDocumentStats(content), [content]);
   const autosaveLabel = lastAutosavedAt
     ? `Autosaved ${formatTime(lastAutosavedAt)}`
     : "Not yet autosaved";
@@ -63,13 +69,26 @@ export function StatusBar({
             <span>{downloadLabel}</span>
           </>
         )}
+        {formatNotice && (
+          <>
+            <span className="text-slate-600">/</span>
+            <span
+              className={
+                formatNotice.isError ? "text-rose-300" : "text-cyan-300"
+              }
+              role={formatNotice.isError ? "alert" : "status"}
+            >
+              {formatNotice.message}
+            </span>
+          </>
+        )}
       </div>
 
       <div className="flex items-center gap-4">
-        <span>{getWordCount(content)} words</span>
-        <span>{getCharacterCount(content)} chars</span>
-        <span>{getReadingTime(content)}</span>
+        <span>{stats.wordCount} words</span>
+        <span>{stats.characterCount} chars</span>
+        <span>{stats.readingTime}</span>
       </div>
     </footer>
   );
-}
+});

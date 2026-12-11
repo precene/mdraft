@@ -41,6 +41,7 @@ export function closeUnterminatedDisplayMath(markdown: string) {
 
   let openCodeFence: string | null = null;
   let insideMath = false;
+  let modified = false;
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
@@ -89,7 +90,8 @@ export function closeUnterminatedDisplayMath(markdown: string) {
     }
 
     lines[index] = `${indent}$$\n${indent}${expression}\n${indent}$$`;
+    modified = true;
   }
 
-  return lines.join("\n");
+  return modified ? lines.join("\n") : markdown;
 }

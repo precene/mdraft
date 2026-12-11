@@ -1,4 +1,4 @@
-import { memo, type MouseEvent } from "react";
+import { memo, type MouseEvent, useMemo } from "react";
 import ReactMarkdown, { type Options } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
@@ -157,17 +157,27 @@ const remarkPlugins: Options["remarkPlugins"] = [
   remarkVsCodeDisplayMath
 ];
 
+const HAS_RAW_HTML = /<[a-zA-Z!/]/;
+const HAS_NON_WHITESPACE = /\S/;
+
 // Sanitize runs right after raw HTML parsing. Every later plugin only adds
 // trusted output. Slugs get the sanitize clobber prefix so heading ids
 // can't collide with app ids such as `#app`. KaTeX runs before highlighting
-// so lowlight never sees `language-math` blocks.
-const rehypePlugins: Options["rehypePlugins"] = [
-  rehypeRaw,
+// so lowlight never sees `language-math` blocks. `detect: false` avoids
+// running highlight.js auto-detection across every grammar on untagged fences.
+const sharedRehypePlugins: NonNullable<Options["rehypePlugins"]> = [
   rehypeSanitize,
   [rehypeSlug, { prefix: CLOBBER_PREFIX }],
   rehypeKatex,
-  [rehypeHighlight, { plainText: ["math"] }]
+  [rehypeHighlight, { detect: false, plainText: ["math"] }]
 ];
+
+const rehypePluginsWithRaw: Options["rehypePlugins"] = [
+  rehypeRaw,
+  ...sharedRehypePlugins
+];
+
+const rehypePluginsWithoutRaw: Options["rehypePlugins"] = sharedRehypePlugins;
 
 function findElementById(root: HTMLElement, id: string) {
   return root.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
@@ -229,18 +239,27 @@ function handlePreviewClick(event: MouseEvent<HTMLElement>) {
 export const PreviewPane = memo(function PreviewPane({
   content
 }: PreviewPaneProps) {
+  const hasContent = HAS_NON_WHITESPACE.test(content);
+  const processedContent = useMemo(
+    () => (hasContent ? closeUnterminatedDisplayMath(content) : ""),
+    [content, hasContent]
+  );
+  const activeRehypePlugins = HAS_RAW_HTML.test(content)
+    ? rehypePluginsWithRaw
+    : rehypePluginsWithoutRaw;
+
   return (
     <div className="h-full overflow-auto bg-slate-950">
-      {content.trim() ? (
+      {hasContent ? (
         <article
           className="markdown-preview min-h-full w-full px-[26px] pb-8 pt-[14px]"
           onClick={handlePreviewClick}
         >
           <ReactMarkdown
-            rehypePlugins={rehypePlugins}
+            rehypePlugins={activeRehypePlugins}
             remarkPlugins={remarkPlugins}
           >
-            {closeUnterminatedDisplayMath(content)}
+            {processedContent}
           </ReactMarkdown>
         </article>
       ) : (

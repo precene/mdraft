@@ -8,6 +8,11 @@
   overflow-wrap: break-word;
 }
 
+.markdown-preview > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
+}
+
 .markdown-preview h1,
 .markdown-preview h2,
 .markdown-preview h3,

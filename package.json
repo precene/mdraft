@@ -21,6 +21,7 @@
     "clsx": "latest",
     "katex": "0.16.47",
     "lucide-react": "latest",
+    "prettier": "^3.10.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-markdown": "latest",

@@ -107,6 +107,10 @@ function flushPendingWrite() {
   }
 }
 
+export function flushAutosave() {
+  flushPendingWrite();
+}
+
 const autosaveStorage: PersistStorage<PersistedEditorState> = {
   getItem: (name) => {
     const storage = getLocalStorage();

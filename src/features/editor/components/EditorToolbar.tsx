@@ -12,7 +12,8 @@ import {
   FilePlus2,
   FolderOpen,
   ListChecks,
-  NotebookPen
+  NotebookPen,
+  WandSparkles
 } from "lucide-react";
 
 import {
@@ -31,9 +32,11 @@ type EditorToolbarProps = {
   editorView: MarkdownEditorView | null;
   fileInputRef: RefObject<HTMLInputElement | null>;
   fileName: string;
+  isFormatting: boolean;
   viewMode: ViewMode;
   onDownloadMarkdown: () => void;
   onFileOpened: (fileName: string, content: string) => void;
+  onFormat: () => void;
   onNewDocument: () => void;
   onOpenFileRequest: () => void;
   onRename: (fileName: string) => void;
@@ -59,9 +62,11 @@ export function EditorToolbar({
   editorView,
   fileInputRef,
   fileName,
+  isFormatting,
   viewMode,
   onDownloadMarkdown,
   onFileOpened,
+  onFormat,
   onNewDocument,
   onOpenFileRequest,
   onRename,
@@ -196,6 +201,23 @@ export function EditorToolbar({
               </Button>
             );
           })}
+
+          <span
+            aria-hidden="true"
+            className="mx-1 h-5 w-px bg-slate-800"
+          />
+
+          <Button
+            aria-label="Format Markdown"
+            className="h-9 px-2.5"
+            disabled={isFormatting}
+            icon={<WandSparkles size={16} />}
+            onClick={onFormat}
+            title="Format Markdown (Ctrl+S)"
+            variant="ghost"
+          >
+            <span className="hidden sm:inline">Format</span>
+          </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
